@@ -8,6 +8,19 @@ use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
+    /**
+     * Ekspresi SQL untuk mengambil bulan (YYYY-MM) dari created_at.
+     * Postgres tetap memakai TO_CHAR; sqlite (dipakai test suite) memakai strftime.
+     */
+    private function monthExpression(): string
+    {
+        return match (DB::connection()->getDriverName()) {
+            'sqlite' => "strftime('%Y-%m', created_at)",
+            'mysql', 'mariadb' => "DATE_FORMAT(created_at, '%Y-%m')",
+            default => "TO_CHAR(created_at, 'YYYY-MM')",
+        };
+    }
+
     public function index()
     {
         $now = Carbon::now();
@@ -29,7 +42,7 @@ class DashboardController extends Controller
         $totalRepackKecil = $stockPerProduct->where('category', 'repack_2000')->sum('running_balance');
 
         $availableMonths = DB::table('inventory_transactions')
-            ->selectRaw("TO_CHAR(created_at, 'YYYY-MM') as month")
+            ->selectRaw($this->monthExpression() . ' as month')
             ->distinct()
             ->orderBy('month', 'desc')
             ->pluck('month');
