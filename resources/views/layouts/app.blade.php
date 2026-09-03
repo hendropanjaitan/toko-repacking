@@ -100,9 +100,8 @@
 <body class="min-h-screen bg-sky-100/70 font-sans text-slate-800 antialiased">
 
 @php
-    // APP_TIMEZONE masih UTC, jadi waktu tampilan di header dihitung ke WIB
-    // agar sapaan dan tanggalnya sesuai jam toko.
-    $jakartaNow = now()->timezone('Asia/Jakarta');
+    // Zona waktu aplikasi sudah Asia/Jakarta, jadi now() langsung memakai WIB.
+    $jakartaNow = now();
     $hour = (int) $jakartaNow->format('G');
     $greeting = match (true) {
         $hour < 11 => 'Selamat pagi',
