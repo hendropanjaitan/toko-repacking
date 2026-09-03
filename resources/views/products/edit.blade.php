@@ -1,35 +1,50 @@
 @extends('layouts.app')
 @section('title', 'Edit Barang')
+@section('subtitle', $product->name)
+
+@section('actions')
+    <a href="{{ route('products.index') }}" class="btn-ghost">
+        <x-icon name="arrow-left" class="h-4 w-4" /> Kembali
+    </a>
+@endsection
 
 @section('content')
-<h1 class="text-2xl font-bold mb-4">Edit Barang</h1>
-
-<div class="bg-white rounded-lg shadow p-6 max-w-lg">
-    <form action="{{ route('products.update', $product) }}" method="POST">
+<div class="card max-w-2xl p-6 sm:p-8">
+    <form action="{{ route('products.update', $product) }}" method="POST" class="space-y-5">
         @csrf @method('PUT')
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Nama Barang *</label>
-            <input type="text" name="name" value="{{ old('name', $product->name) }}" class="w-full border rounded px-3 py-2" required>
+
+        <div>
+            <label class="label" for="name">Nama Barang <span class="text-rose-500">*</span></label>
+            <input id="name" type="text" name="name" value="{{ old('name', $product->name) }}" class="input" required>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Kategori *</label>
-            <select name="category" class="w-full border rounded px-3 py-2" required>
+
+        <div>
+            <label class="label" for="category">Kategori <span class="text-rose-500">*</span></label>
+            <select id="category" name="category" class="input" required>
                 <option value="ball" {{ old('category', $product->category) == 'ball' ? 'selected' : '' }}>Ball (Barang Induk)</option>
                 <option value="repack_7000" {{ old('category', $product->category) == 'repack_7000' ? 'selected' : '' }}>Repack Ukuran Sedang</option>
                 <option value="repack_2000" {{ old('category', $product->category) == 'repack_2000' ? 'selected' : '' }}>Repack Ukuran Kecil</option>
             </select>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Deskripsi</label>
-            <textarea name="description" class="w-full border rounded px-3 py-2" rows="3">{{ old('description', $product->description) }}</textarea>
+
+        <div>
+            <label class="label" for="description">Deskripsi</label>
+            <textarea id="description" name="description" rows="3" class="input">{{ old('description', $product->description) }}</textarea>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Harga Default (Rp) *</label>
-            <input type="number" name="default_price" value="{{ old('default_price', $product->default_price) }}" class="w-full border rounded px-3 py-2" min="0" required>
+
+        <div>
+            <label class="label" for="default_price">Harga Default <span class="text-rose-500">*</span></label>
+            <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-sm font-semibold text-slate-400">Rp</span>
+                <input id="default_price" type="number" name="default_price" value="{{ old('default_price', $product->default_price) }}" class="input pl-11" min="0" required>
+            </div>
         </div>
-        <div class="flex gap-2">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Update</button>
-            <a href="{{ route('products.index') }}" class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">Batal</a>
+
+        <div class="flex gap-2 border-t border-slate-100 pt-5">
+            <button type="submit" class="btn-primary">
+                <x-icon name="check" class="h-4 w-4" /> Update
+            </button>
+            <a href="{{ route('products.index') }}" class="btn-ghost">Batal</a>
         </div>
     </form>
 </div>

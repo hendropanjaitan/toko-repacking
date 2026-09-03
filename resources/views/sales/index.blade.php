@@ -1,80 +1,139 @@
 @extends('layouts.app')
 @section('title', 'Penjualan')
+@section('subtitle', 'Riwayat transaksi penjualan ke customer')
+
+@section('actions')
+    <a href="{{ route('sales.create') }}" class="btn-primary">
+        <x-icon name="plus" class="h-4 w-4" width="2.2" />
+        Tambah Penjualan
+    </a>
+@endsection
 
 @section('content')
-<div class="flex justify-between items-center mb-4">
-    <h1 class="text-xl sm:text-2xl font-bold">Penjualan</h1>
-    <a href="{{ route('sales.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm sm:text-base">+ Tambah</a>
-</div>
+@php $omzet = collect($sales)->sum('total_amount'); @endphp
 
-<!-- Desktop: Table -->
-<div class="hidden md:block bg-white rounded-lg shadow overflow-x-auto">
-    <table class="w-full text-sm">
-        <thead class="bg-gray-100">
-            <tr>
-                <th class="p-3 text-left">No</th>
-                <th class="p-3 text-left">Tanggal</th>
-                <th class="p-3 text-left">Customer</th>
-                <th class="p-3 text-right">Total</th>
-                <th class="p-3 text-left">Pembayaran</th>
-                <th class="p-3 text-center">Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($sales as $i => $sale)
-            <tr class="border-b hover:bg-gray-50">
-                <td class="p-3">{{ $i + 1 }}</td>
-                <td class="p-3">{{ $sale->sale_date }}</td>
-                <td class="p-3 font-medium">{{ $sale->customer_name ?? '-' }}</td>
-                <td class="p-3 text-right">Rp {{ number_format($sale->total_amount, 0, ',', '.') }}</td>
-                <td class="p-3">{{ $sale->payment_method ?? '-' }}</td>
-                <td class="p-3 text-center space-x-2">
-                    <a href="{{ route('sales.show', $sale) }}" class="text-green-600 hover:underline">Detail</a>
-                    <form action="{{ route('sales.destroy', $sale) }}" method="POST" class="inline" onsubmit="return confirm('Hapus penjualan ini?')">
-                        @csrf @method('DELETE')
-                        <button class="text-red-600 hover:underline">Hapus</button>
-                    </form>
-                </td>
-            </tr>
-            @empty
-            <tr><td class="p-3 text-center text-gray-400" colspan="6">Belum ada data penjualan</td></tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
-
-<!-- Mobile: Cards -->
-<div class="md:hidden space-y-3">
-    @forelse($sales as $i => $sale)
-    <div class="bg-white rounded-lg shadow p-4 card-press">
-        <div class="flex justify-between items-start mb-2">
-            <div class="text-xs text-gray-500">#{{ $i + 1 }}</div>
-            <div class="text-xs text-gray-500">{{ $sale->sale_date }}</div>
+@if(count($sales))
+    <div class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 p-5 text-white shadow-lg shadow-emerald-600/20">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+            <x-icon name="banknotes" class="h-6 w-6" />
+        </span>
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-emerald-50/80">Total Omzet Tercatat</p>
+            <p class="text-2xl font-extrabold tracking-tight">Rp {{ number_format($omzet, 0, ',', '.') }}</p>
         </div>
-        <div class="font-medium text-gray-800">{{ $sale->customer_name ?? 'Tanpa Nama' }}</div>
-        <div class="text-sm text-gray-600">{{ $sale->payment_method ?? '-' }}</div>
-        <div class="mt-3 pt-3 border-t space-y-1 text-sm">
-            @foreach($sale->details as $detail)
-            <div class="flex justify-between">
-                <span>{{ $detail->product->name }} x{{ $detail->quantity }}</span>
-                <span class="font-medium">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</span>
-            </div>
-            @endforeach
-        </div>
-        <div class="flex justify-between items-center mt-3 pt-3 border-t">
-            <div class="text-sm text-gray-500">Total</div>
-            <div class="font-bold text-green-600">Rp {{ number_format($sale->total_amount, 0, ',', '.') }}</div>
-        </div>
-        <div class="flex justify-end gap-4 mt-3">
-            <a href="{{ route('sales.show', $sale) }}" class="text-sm text-green-600">Detail</a>
-            <form action="{{ route('sales.destroy', $sale) }}" method="POST" onsubmit="return confirm('Hapus penjualan ini?')">
-                @csrf @method('DELETE')
-                <button class="text-sm text-red-600">Hapus</button>
-            </form>
-        </div>
+        <span class="ml-auto rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold">{{ count($sales) }} transaksi</span>
     </div>
+@endif
+
+<!-- ===== Desktop table ===== -->
+<div class="card hidden overflow-hidden md:block">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="border-b border-slate-100 bg-slate-50/80">
+                <tr>
+                    <th class="th w-16 text-center">#</th>
+                    <th class="th">Tanggal</th>
+                    <th class="th">Customer</th>
+                    <th class="th">Pembayaran</th>
+                    <th class="th text-right">Total</th>
+                    <th class="th w-32 text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @forelse($sales as $i => $sale)
+                    <tr class="transition hover:bg-slate-50/70">
+                        <td class="td text-center text-slate-400">{{ $i + 1 }}</td>
+                        <td class="td whitespace-nowrap font-medium text-slate-600">{{ \Carbon\Carbon::parse($sale->sale_date)->translatedFormat('d M Y') }}</td>
+                        <td class="td">
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[11px] font-bold text-emerald-700">
+                                    {{ Str::upper(Str::substr($sale->customer_name ?: 'U', 0, 2)) }}
+                                </span>
+                                <span class="font-semibold text-slate-900">{{ $sale->customer_name ?: 'Tanpa Nama' }}</span>
+                            </div>
+                        </td>
+                        <td class="td">
+                            <span class="badge bg-slate-100 text-slate-600">{{ $sale->payment_method ?? '-' }}</span>
+                        </td>
+                        <td class="td text-right font-bold tabular-nums text-emerald-600">Rp {{ number_format($sale->total_amount, 0, ',', '.') }}</td>
+                        <td class="td">
+                            <div class="flex items-center justify-center gap-1">
+                                <a href="{{ route('sales.show', $sale) }}" class="icon-btn-view" title="Detail">
+                                    <x-icon name="eye" class="h-[18px] w-[18px]" />
+                                </a>
+                                <form action="{{ route('sales.destroy', $sale) }}" method="POST" onsubmit="return confirm('Hapus penjualan ini? Stok akan dikembalikan.')">
+                                    @csrf @method('DELETE')
+                                    <button class="icon-btn-del" title="Hapus">
+                                        <x-icon name="trash" class="h-[18px] w-[18px]" />
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6">
+                            <x-empty icon="banknotes" title="Belum ada penjualan"
+                                     desc="Catat penjualan pertama untuk mulai melihat omzet dan laba."
+                                     :href="route('sales.create')" cta="Tambah Penjualan" />
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== Mobile cards ===== -->
+<div class="space-y-3 md:hidden">
+    @forelse($sales as $sale)
+        <div class="card card-press overflow-hidden">
+            <div class="flex items-center gap-3 border-b border-slate-100 p-4">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xs font-bold text-emerald-700">
+                    {{ Str::upper(Str::substr($sale->customer_name ?: 'U', 0, 2)) }}
+                </span>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate font-bold text-slate-900">{{ $sale->customer_name ?: 'Tanpa Nama' }}</p>
+                    <p class="text-xs text-slate-400">
+                        {{ \Carbon\Carbon::parse($sale->sale_date)->translatedFormat('d M Y') }} &middot; {{ $sale->payment_method ?? '-' }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-2 p-4">
+                @foreach($sale->details as $detail)
+                    <div class="flex items-center justify-between gap-3 text-sm">
+                        <span class="min-w-0 flex-1 truncate text-slate-600">
+                            {{ $detail->product->name }}
+                            <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-500">x{{ $detail->quantity }}</span>
+                        </span>
+                        <span class="shrink-0 font-semibold tabular-nums text-slate-700">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</span>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="flex items-center justify-between gap-3 bg-slate-50/70 px-4 py-3">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Total</p>
+                    <p class="text-lg font-extrabold tabular-nums text-emerald-600">Rp {{ number_format($sale->total_amount, 0, ',', '.') }}</p>
+                </div>
+                <div class="flex gap-1">
+                    <a href="{{ route('sales.show', $sale) }}" class="icon-btn-view bg-white ring-1 ring-slate-200">
+                        <x-icon name="eye" class="h-[18px] w-[18px]" />
+                    </a>
+                    <form action="{{ route('sales.destroy', $sale) }}" method="POST" onsubmit="return confirm('Hapus penjualan ini?')">
+                        @csrf @method('DELETE')
+                        <button class="icon-btn-del bg-white ring-1 ring-slate-200"><x-icon name="trash" class="h-[18px] w-[18px]" /></button>
+                    </form>
+                </div>
+            </div>
+        </div>
     @empty
-    <div class="bg-white rounded-lg shadow p-4 text-center text-gray-400">Belum ada data penjualan</div>
+        <div class="card">
+            <x-empty icon="banknotes" title="Belum ada penjualan"
+                     desc="Catat penjualan pertama untuk mulai melihat omzet dan laba."
+                     :href="route('sales.create')" cta="Tambah Penjualan" />
+        </div>
     @endforelse
 </div>
 @endsection

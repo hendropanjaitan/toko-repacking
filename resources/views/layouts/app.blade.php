@@ -1,173 +1,320 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>{{ $title ?? 'Toko LYO' }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-        .bottom-nav-spacing { padding-bottom: 80px; }
-        @media (min-width: 1024px) { .bottom-nav-spacing { padding-bottom: 0; } }
-        .card-press { transition: transform 0.1s ease; }
-        .card-press:active { transform: scale(0.97); }
-        .tab-active { color: #2563eb; border-bottom: 2px solid #2563eb; }
-    </style>
-</head>
-<body class="bg-gray-100 min-h-screen">
+    <meta name="theme-color" content="#075985">
+    <title>@yield('title', 'Dashboard') &middot; Toko LYO</title>
 
-    <!-- Mobile Header -->
-    <div class="lg:hidden bg-blue-600 text-white fixed top-0 left-0 right-0 z-40 shadow-lg">
-        <div class="flex justify-between items-center px-4 py-3">
-            <div class="flex items-center gap-3">
-                <button id="sidebarToggle" class="text-2xl">&#9776;</button>
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
-                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-                        <span class="text-blue-600 font-bold text-xs">LYO</span>
-                    </div>
-                    <span class="text-lg font-bold">{{ $title ?? 'Toko LYO' }}</span>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        /* Palet brand = biru langit */
+                        brand: {
+                            50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
+                            400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
+                            800: '#075985', 900: '#0c4a6e', 950: '#082f49',
+                        },
+                    },
+                    boxShadow: {
+                        soft: '0 1px 2px 0 rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.08)',
+                        lift: '0 2px 4px -1px rgb(15 23 42 / 0.06), 0 12px 28px -8px rgb(15 23 42 / 0.14)',
+                    },
+                    keyframes: {
+                        'fade-up': { '0%': { opacity: 0, transform: 'translateY(8px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+                    },
+                    animation: { 'fade-up': 'fade-up .35s ease-out both' },
+                },
+            },
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer components {
+            /* ---------- Buttons ---------- */
+            .btn        { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 active:scale-[.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2; }
+            .btn-primary{ @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 active:scale-[.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-brand-700 text-white shadow-lg shadow-brand-700/25 hover:bg-brand-800 focus-visible:ring-brand-600; }
+            .btn-ghost  { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 active:scale-[.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 hover:ring-slate-300 focus-visible:ring-slate-400; }
+            .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 active:scale-[.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-rose-600 text-white shadow-lg shadow-rose-600/25 hover:bg-rose-700 focus-visible:ring-rose-500; }
+            .btn-sm     { @apply px-3 py-2 text-xs rounded-lg; }
+
+            /* ---------- Icon buttons in tables/cards ---------- */
+            .icon-btn       { @apply inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors; }
+            .icon-btn-view  { @apply inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors text-slate-400 hover:bg-emerald-50 hover:text-emerald-600; }
+            .icon-btn-edit  { @apply inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors text-slate-400 hover:bg-brand-50 hover:text-brand-700; }
+            .icon-btn-del   { @apply inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors text-slate-400 hover:bg-rose-50 hover:text-rose-600; }
+
+            /* ---------- Surfaces ---------- */
+            .card       { @apply rounded-2xl bg-white shadow-soft ring-1 ring-slate-900/5; }
+            .card-hover { @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift; }
+
+            /* ---------- Forms ---------- */
+            .label      { @apply mb-1.5 block text-sm font-semibold text-slate-700; }
+            .input      { @apply w-full rounded-xl border-0 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 ring-1 ring-inset ring-slate-200 transition placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-inset focus:ring-brand-500; }
+            .input-sm   { @apply px-3 py-2 text-sm; }
+
+            /* ---------- Tables ---------- */
+            .th         { @apply px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500; }
+            .td         { @apply px-4 py-3.5 text-sm text-slate-700; }
+
+            /* ---------- Badges ---------- */
+            .badge      { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold; }
+
+            /* ---------- Sidebar links (tema biru air) ---------- */
+            .nav-link      { @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sky-50/85 transition-all duration-150 hover:bg-white/10 hover:text-white; }
+            .nav-link-on   { @apply bg-white text-sky-800 shadow-lg shadow-sky-950/30 hover:bg-white hover:text-sky-800; }
+            .nav-ico       { @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-sky-100/80 transition-colors group-hover:text-white; }
+            .nav-ico-on    { @apply bg-sky-100 text-sky-700; }
+            .nav-group     { @apply px-3 pb-1.5 pt-5 text-[10px] font-bold uppercase tracking-[0.12em] text-sky-200/70; }
+        }
+    </style>
+
+    <style>
+        body { -webkit-tap-highlight-color: transparent; }
+        .bottom-nav-spacing { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+        @media (min-width: 1024px) { .bottom-nav-spacing { padding-bottom: 2rem; } }
+        .card-press { transition: transform .1s ease; }
+        .card-press:active { transform: scale(.98); }
+        .tab-active { color: #0369a1; border-bottom: 2px solid #0369a1; }
+        /* thin scrollbar for sidebar */
+        .thin-scroll::-webkit-scrollbar { width: 6px; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgb(255 255 255 / .12); border-radius: 9999px; }
+    </style>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @stack('head')
+</head>
+
+<body class="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased">
+
+@php
+    $navSections = [
+        ['label' => null, 'items' => [
+            ['route' => 'dashboard', 'active' => 'dashboard', 'icon' => 'home', 'label' => 'Dashboard'],
+        ]],
+        ['label' => 'Master Data', 'items' => [
+            ['route' => 'vendors.index',  'active' => 'vendors.*',  'icon' => 'storefront', 'label' => 'Vendor'],
+            ['route' => 'products.index', 'active' => 'products.*', 'icon' => 'cube',       'label' => 'Barang'],
+        ]],
+        ['label' => 'Transaksi', 'items' => [
+            ['route' => 'purchases.index',  'active' => 'purchases.*',  'icon' => 'cart',      'label' => 'Pembelian'],
+            ['route' => 'repackings.index', 'active' => 'repackings.*', 'icon' => 'layers',    'label' => 'Repacking'],
+            ['route' => 'sales.index',      'active' => 'sales.*',      'icon' => 'banknotes', 'label' => 'Penjualan'],
+        ]],
+        ['label' => 'Analisa', 'items' => [
+            ['route' => 'stock.index',   'active' => 'stock.*',   'icon' => 'clipboard',  'label' => 'Stok'],
+            ['route' => 'reports.index', 'active' => 'reports.*', 'icon' => 'chart-line', 'label' => 'Laporan'],
+        ]],
+    ];
+@endphp
+
+<!-- ============ MOBILE TOP BAR ============ -->
+<header class="fixed inset-x-0 top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-lg lg:hidden">
+    <div class="flex h-14 items-center justify-between px-4">
+        <div class="flex items-center gap-3">
+            <button id="sidebarToggle" class="-ml-1 rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100" aria-label="Buka menu">
+                <x-icon name="menu" class="h-6 w-6" />
+            </button>
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-[10px] font-extrabold text-white shadow-md shadow-brand-700/30">LYO</span>
+                <span class="text-[15px] font-extrabold tracking-tight text-slate-900">Toko LYO</span>
+            </a>
+        </div>
+        @auth
+            <a href="{{ route('profile.edit') }}" class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600 ring-1 ring-slate-200">
+                {{ Str::upper(Str::substr(Auth::user()->name, 0, 2)) }}
+            </a>
+        @endauth
+    </div>
+</header>
+
+<!-- ============ SIDEBAR ============ -->
+<div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm lg:hidden" onclick="closeSidebar()"></div>
+
+<aside id="sidebar"
+       class="thin-scroll fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col overflow-y-auto bg-sky-800 bg-gradient-to-b from-cyan-700 via-sky-800 to-sky-950 transition-transform duration-300 ease-out lg:w-64 lg:translate-x-0">
+
+    <!-- Brand -->
+    <div class="flex items-center justify-between px-5 pb-5 pt-6">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-xs font-extrabold text-sky-700 shadow-lg shadow-sky-950/40">LYO</span>
+            <span class="leading-tight">
+                <span class="block text-base font-extrabold tracking-tight text-white">Toko LYO</span>
+                <span class="block text-[11px] font-medium text-sky-200/80">Penjualan &amp; Repacking</span>
+            </span>
+        </a>
+        <button onclick="closeSidebar()" class="rounded-lg p-1.5 text-sky-100/80 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Tutup menu">
+            <x-icon name="close" class="h-5 w-5" />
+        </button>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 px-3 pb-4">
+        @foreach($navSections as $section)
+            @if($section['label'])
+                <p class="nav-group">{{ $section['label'] }}</p>
+            @endif
+            @foreach($section['items'] as $item)
+                @php $on = request()->routeIs($item['active']); @endphp
+                <a href="{{ route($item['route']) }}" class="group nav-link mb-1 {{ $on ? 'nav-link-on' : '' }}">
+                    <span class="nav-ico {{ $on ? 'nav-ico-on' : '' }}">
+                        <x-icon :name="$item['icon']" class="h-[18px] w-[18px]" />
+                    </span>
+                    <span class="flex-1">{{ $item['label'] }}</span>
+                    @if($on)<span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>@endif
                 </a>
+            @endforeach
+        @endforeach
+    </nav>
+
+    <!-- User card -->
+    @auth
+    <div class="mx-3 mb-4 rounded-2xl bg-white/10 p-3 ring-1 ring-white/20">
+        <div class="flex items-center gap-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/25 text-[11px] font-bold text-white">
+                {{ Str::upper(Str::substr(Auth::user()->name, 0, 2)) }}
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-semibold text-white">{{ Auth::user()->name }}</p>
+                <p class="truncate text-[11px] text-sky-200/80">{{ Auth::user()->email }}</p>
             </div>
-            <div class="flex items-center gap-2">
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="rounded-lg p-2 text-sky-100/80 transition hover:bg-rose-500/25 hover:text-rose-200" title="Logout">
+                    <x-icon name="logout" class="h-[18px] w-[18px]" />
+                </button>
+            </form>
+        </div>
+    </div>
+    @endauth
+</aside>
+
+<!-- ============ MAIN ============ -->
+<div class="min-h-screen bottom-nav-spacing pt-14 lg:ml-64 lg:pt-0">
+
+    <!-- Desktop top bar -->
+    <header class="sticky top-0 z-30 hidden border-b border-slate-200/80 bg-white/80 backdrop-blur-lg lg:block">
+        <div class="flex h-16 items-center justify-between px-8">
+            <div class="flex items-center gap-2 text-sm">
+                <a href="{{ route('dashboard') }}" class="font-medium text-slate-400 transition hover:text-slate-600">Toko LYO</a>
+                <x-icon name="chevron-right" class="h-3.5 w-3.5 text-slate-300" width="2.5" />
+                <span class="font-semibold text-slate-900">@yield('title', 'Dashboard')</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-600">
+                    <x-icon name="calendar" class="h-3.5 w-3.5" />
+                    {{ now()->translatedFormat('d M Y') }}
+                </span>
                 @auth
-                    <form action="{{ route('logout') }}" method="POST" class="inline">
-                        @csrf
-                        <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded text-sm">Logout</button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="bg-white text-blue-600 px-3 py-1 rounded text-sm">Login</a>
+                    <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3.5 transition hover:bg-slate-100">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-800 text-[11px] font-bold text-white">
+                            {{ Str::upper(Str::substr(Auth::user()->name, 0, 2)) }}
+                        </span>
+                        <span class="text-sm font-semibold text-slate-700">{{ Str::before(Auth::user()->name, ' ') }}</span>
+                    </a>
                 @endauth
             </div>
         </div>
-    </div>
+    </header>
 
-    <!-- Sidebar Overlay (Mobile) -->
-    <div id="sidebarOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden" onclick="closeSidebar()"></div>
+    <main class="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
 
-    <!-- Sidebar -->
-    <aside id="sidebar" class="fixed top-0 left-0 h-full w-64 bg-sky-400 text-white z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto">
-        <div class="p-4">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 pb-4 border-b border-sky-500">
-                <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
-                    <span class="text-sky-600 font-bold text-sm">LYO</span>
-                </div>
-                <span class="text-xl font-bold text-gray-800">Toko LYO</span>
-            </a>
-        </div>
-        <nav class="px-2">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded mb-1 text-gray-800 {{ request()->routeIs('dashboard') ? 'bg-white/40' : 'hover:bg-white/30' }}">
-                <span>🏠</span> Dashboard
-            </a>
-            <div class="text-xs text-gray-700 uppercase px-3 mt-4 mb-1">Master Data</div>
-            <a href="{{ route('vendors.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded mb-1 text-gray-800 {{ request()->routeIs('vendors.*') ? 'bg-white/40' : 'hover:bg-white/30' }}">
-                <span>🏪</span> Vendor
-            </a>
-            <a href="{{ route('products.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded mb-1 text-gray-800 {{ request()->routeIs('products.*') ? 'bg-white/40' : 'hover:bg-white/30' }}">
-                <span>📦</span> Barang
-            </a>
-            <div class="text-xs text-gray-700 uppercase px-3 mt-4 mb-1">Transaksi</div>
-            <a href="{{ route('purchases.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded mb-1 text-gray-800 {{ request()->routeIs('purchases.*') ? 'bg-white/40' : 'hover:bg-white/30' }}">
-                <span>🛒</span> Pembelian
-            </a>
-            <a href="{{ route('repackings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded mb-1 text-gray-800 {{ request()->routeIs('repackings.*') ? 'bg-white/40' : 'hover:bg-white/30' }}">
-                <span>🔧</span> Repacking
-            </a>
-            <a href="{{ route('sales.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded mb-1 text-gray-800 {{ request()->routeIs('sales.*') ? 'bg-white/40' : 'hover:bg-white/30' }}">
-                <span>💰</span> Penjualan
-            </a>
-            <div class="text-xs text-gray-700 uppercase px-3 mt-4 mb-1">Lainnya</div>
-            <a href="{{ route('stock.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded mb-1 text-gray-800 {{ request()->routeIs('stock.*') ? 'bg-white/40' : 'hover:bg-white/30' }}">
-                <span>📊</span> Stok
-            </a>
-            <a href="{{ route('reports.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded mb-1 text-gray-800 {{ request()->routeIs('reports.*') ? 'bg-white/40' : 'hover:bg-white/30' }}">
-                <span>📈</span> Laporan
-            </a>
-        </nav>
-    </aside>
-
-    <!-- Main Content -->
-    <div class="lg:ml-64 pt-14 lg:pt-0 min-h-screen bottom-nav-spacing">
-        <!-- Desktop Header -->
-        <div class="hidden lg:block bg-white shadow-sm border-b">
-            <div class="px-6 py-4 flex justify-between items-center">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-sky-400 rounded-full flex items-center justify-center">
-                        <span class="text-white font-bold text-sm">LYO</span>
-                    </div>
-                    <div>
-                        <h1 class="text-lg font-bold text-gray-800">{{ $title ?? 'Toko LYO' }}</h1>
-                        <p class="text-xs text-gray-500">Sistem Penjualan & Repacking</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-3">
-                    <span class="text-sm text-gray-500">{{ now()->format('d/m/Y H:i') }}</span>
-                    @auth
-                        <span class="text-sm text-gray-600">{{ Auth::user()->name }}</span>
-                        <form action="{{ route('logout') }}" method="POST" class="inline">
-                            @csrf
-                            <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 text-sm">Logout</button>
-                        </form>
-                    @else
-                        <a href="{{ route('login') }}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm">Login Admin</a>
-                    @endauth
-                </div>
+        <!-- Page header -->
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
+            <div>
+                <h1 class="text-[22px] font-extrabold tracking-tight text-slate-900 sm:text-3xl">@yield('title', 'Dashboard')</h1>
+                @hasSection('subtitle')
+                    <p class="mt-1 text-sm text-slate-500">@yield('subtitle')</p>
+                @endif
             </div>
+            <div class="flex items-center gap-2">@yield('actions')</div>
         </div>
 
-        <main class="p-4 md:p-6">
-            @if (session('success'))
-                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4 text-sm">
-                    {{ session('success') }}
-                </div>
-            @endif
+        <!-- Flash / errors -->
+        @if (session('success'))
+            <div x-data="{ show: true }" x-show="show" x-transition class="mb-5 flex items-start gap-3 rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
+                <x-icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                <p class="flex-1 text-sm font-medium text-emerald-800">{{ session('success') }}</p>
+                <button @click="show = false" class="text-emerald-500 transition hover:text-emerald-700">
+                    <x-icon name="close" class="h-4 w-4" width="2.5" />
+                </button>
+            </div>
+        @endif
 
-            @if ($errors->any())
-                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 text-sm">
-                    <ul class="list-disc list-inside">
+        @if (session('error'))
+            <div x-data="{ show: true }" x-show="show" x-transition class="mb-5 flex items-start gap-3 rounded-2xl bg-rose-50 p-4 ring-1 ring-rose-200">
+                <x-icon name="x-circle" class="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+                <p class="flex-1 text-sm font-medium text-rose-800">{{ session('error') }}</p>
+                <button @click="show = false" class="text-rose-500 transition hover:text-rose-700">
+                    <x-icon name="close" class="h-4 w-4" width="2.5" />
+                </button>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="mb-5 flex items-start gap-3 rounded-2xl bg-rose-50 p-4 ring-1 ring-rose-200">
+                <x-icon name="warning" class="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+                <div class="flex-1">
+                    <p class="text-sm font-bold text-rose-800">Periksa kembali isian berikut</p>
+                    <ul class="mt-1 list-inside list-disc space-y-0.5 text-sm text-rose-700">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
                 </div>
-            @endif
+            </div>
+        @endif
 
+        <div class="animate-fade-up">
             @yield('content')
-        </main>
-    </div>
+        </div>
+    </main>
+</div>
 
-    <!-- Bottom Navigation (Mobile Only) -->
-    @include('components.bottom-nav')
+@include('components.bottom-nav')
 
-    <script>
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebarOverlay');
-        const toggle = document.getElementById('sidebarToggle');
+<script>
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const toggle  = document.getElementById('sidebarToggle');
 
-        function openSidebar() {
-            sidebar.classList.remove('-translate-x-full');
-            overlay.classList.remove('hidden');
-        }
+    function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
 
-        function closeSidebar() {
-            sidebar.classList.add('-translate-x-full');
-            overlay.classList.add('hidden');
-        }
+    function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
 
-        if (toggle) {
-            toggle.addEventListener('click', openSidebar);
-        }
+    toggle?.addEventListener('click', openSidebar);
 
-        // Close sidebar when clicking nav links on mobile
-        document.querySelectorAll('#sidebar nav a').forEach(function(link) {
-            link.addEventListener('click', function() {
-                if (window.innerWidth < 1024) {
-                    closeSidebar();
-                }
-            });
+    document.querySelectorAll('#sidebar nav a').forEach(function (link) {
+        link.addEventListener('click', function () {
+            if (window.innerWidth < 1024) closeSidebar();
         });
-    </script>
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && window.innerWidth < 1024) closeSidebar();
+    });
+</script>
+
+@stack('scripts')
 </body>
 </html>

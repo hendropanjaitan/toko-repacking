@@ -1,50 +1,97 @@
 @extends('layouts.app')
 @section('title', 'Tambah Pembelian')
+@section('subtitle', 'Catat pembelian barang ball dari vendor')
+
+@section('actions')
+    <a href="{{ route('purchases.index') }}" class="btn-ghost">
+        <x-icon name="arrow-left" class="h-4 w-4" /> Kembali
+    </a>
+@endsection
 
 @section('content')
-<h1 class="text-2xl font-bold mb-4">Tambah Pembelian</h1>
-
-<div class="bg-white rounded-lg shadow p-6 max-w-lg">
-    <form action="{{ route('purchases.store') }}" method="POST">
+<div class="card max-w-2xl p-6 sm:p-8">
+    <form action="{{ route('purchases.store') }}" method="POST" class="space-y-5">
         @csrf
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Vendor *</label>
-            <select name="vendor_id" class="w-full border rounded px-3 py-2" required>
-                <option value="">-- Pilih Vendor --</option>
-                @foreach($vendors as $vendor)
-                    <option value="{{ $vendor->id }}" {{ old('vendor_id') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }}</option>
-                @endforeach
-            </select>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <label class="label" for="vendor_id">Vendor <span class="text-rose-500">*</span></label>
+                <select id="vendor_id" name="vendor_id" class="input" required>
+                    <option value="">— Pilih Vendor —</option>
+                    @foreach($vendors as $vendor)
+                        <option value="{{ $vendor->id }}" {{ old('vendor_id') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label class="label" for="purchase_date">Tanggal Pembelian <span class="text-rose-500">*</span></label>
+                <input id="purchase_date" type="date" name="purchase_date" value="{{ old('purchase_date', date('Y-m-d')) }}" class="input" required>
+            </div>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Barang Induk (Ball) *</label>
-            <select name="product_id" class="w-full border rounded px-3 py-2" required>
-                <option value="">-- Pilih Barang --</option>
+
+        <div>
+            <label class="label" for="product_id">Barang Induk (Ball) <span class="text-rose-500">*</span></label>
+            <select id="product_id" name="product_id" class="input" required>
+                <option value="">— Pilih Barang —</option>
                 @foreach($products as $product)
                     <option value="{{ $product->id }}" {{ old('product_id') == $product->id ? 'selected' : '' }}>{{ $product->name }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Tanggal Pembelian *</label>
-            <input type="date" name="purchase_date" value="{{ old('purchase_date', date('Y-m-d')) }}" class="w-full border rounded px-3 py-2" required>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <label class="label" for="quantity">Jumlah Ball <span class="text-rose-500">*</span></label>
+                <input id="quantity" type="number" name="quantity" value="{{ old('quantity', 1) }}" class="input" min="1" required>
+            </div>
+
+            <div>
+                <label class="label" for="unit_price">Harga per Ball <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-sm font-semibold text-slate-400">Rp</span>
+                    <input id="unit_price" type="number" name="unit_price" value="{{ old('unit_price') }}" class="input pl-11" min="0" required>
+                </div>
+            </div>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Jumlah Ball *</label>
-            <input type="number" name="quantity" value="{{ old('quantity', 1) }}" class="w-full border rounded px-3 py-2" min="1" required>
+
+        <div class="rounded-2xl bg-sky-50 p-4 ring-1 ring-sky-100">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-sky-900">Perkiraan Total Biaya</span>
+                <span id="totalPreview" class="text-xl font-extrabold tabular-nums text-sky-700">Rp 0</span>
+            </div>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Harga per Ball (Rp) *</label>
-            <input type="number" name="unit_price" value="{{ old('unit_price') }}" class="w-full border rounded px-3 py-2" min="0" required>
+
+        <div>
+            <label class="label" for="notes">Catatan</label>
+            <textarea id="notes" name="notes" rows="2" class="input" placeholder="Opsional">{{ old('notes') }}</textarea>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Catatan</label>
-            <textarea name="notes" class="w-full border rounded px-3 py-2" rows="2">{{ old('notes') }}</textarea>
-        </div>
-        <div class="flex gap-2">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Simpan</button>
-            <a href="{{ route('purchases.index') }}" class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">Batal</a>
+
+        <div class="flex gap-2 border-t border-slate-100 pt-5">
+            <button type="submit" class="btn-primary">
+                <x-icon name="check" class="h-4 w-4" /> Simpan
+            </button>
+            <a href="{{ route('purchases.index') }}" class="btn-ghost">Batal</a>
         </div>
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const qty   = document.getElementById('quantity');
+        const price = document.getElementById('unit_price');
+        const out   = document.getElementById('totalPreview');
+
+        function render() {
+            const total = (parseInt(qty.value) || 0) * (parseInt(price.value) || 0);
+            out.textContent = 'Rp ' + total.toLocaleString('id-ID');
+        }
+
+        qty.addEventListener('input', render);
+        price.addEventListener('input', render);
+        render();
+    })();
+</script>
+@endpush

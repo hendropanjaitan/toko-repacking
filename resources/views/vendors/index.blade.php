@@ -1,62 +1,92 @@
 @extends('layouts.app')
 @section('title', 'Vendor')
+@section('subtitle', 'Daftar pemasok barang ball')
+
+@section('actions')
+    <a href="{{ route('vendors.create') }}" class="btn-primary">
+        <x-icon name="plus" class="h-4 w-4" width="2.2" />
+        Tambah Vendor
+    </a>
+@endsection
 
 @section('content')
-<div class="flex justify-between items-center mb-4">
-    <h1 class="text-xl sm:text-2xl font-bold">Master Vendor</h1>
-    <a href="{{ route('vendors.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm sm:text-base">+ Tambah</a>
-</div>
 
-<!-- Desktop: Table -->
-<div class="hidden md:block bg-white rounded-lg shadow overflow-hidden">
-    <table class="w-full text-sm">
-        <thead class="bg-gray-100">
+<!-- ===== Desktop table ===== -->
+<div class="card hidden overflow-hidden md:block">
+    <table class="w-full">
+        <thead class="border-b border-slate-100 bg-slate-50/80">
             <tr>
-                <th class="p-3 text-center w-16">No</th>
-                <th class="p-3 text-left">Nama Vendor</th>
-                <th class="p-3 text-center w-40">Aksi</th>
+                <th class="th w-16 text-center">#</th>
+                <th class="th">Nama Vendor</th>
+                <th class="th w-32 text-center">Aksi</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody class="divide-y divide-slate-100">
             @forelse($vendors as $i => $vendor)
-            <tr class="border-b hover:bg-gray-50">
-                <td class="p-3 text-center">{{ $i + 1 }}</td>
-                <td class="p-3 font-medium">{{ $vendor->name }}</td>
-                <td class="p-3 text-center space-x-2">
-                    <a href="{{ route('vendors.edit', $vendor) }}" class="text-blue-600 hover:underline">Edit</a>
-                    <form action="{{ route('vendors.destroy', $vendor) }}" method="POST" class="inline" onsubmit="return confirm('Hapus vendor ini?')">
-                        @csrf @method('DELETE')
-                        <button class="text-red-600 hover:underline">Hapus</button>
-                    </form>
-                </td>
-            </tr>
+                <tr class="transition hover:bg-slate-50/70">
+                    <td class="td text-center text-slate-400">{{ $i + 1 }}</td>
+                    <td class="td">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                                <x-icon name="storefront" class="h-[18px] w-[18px]" />
+                            </span>
+                            <span class="font-semibold text-slate-900">{{ $vendor->name }}</span>
+                        </div>
+                    </td>
+                    <td class="td">
+                        <div class="flex items-center justify-center gap-1">
+                            <a href="{{ route('vendors.edit', $vendor) }}" class="icon-btn-edit" title="Edit">
+                                <x-icon name="pencil" class="h-[18px] w-[18px]" />
+                            </a>
+                            <form action="{{ route('vendors.destroy', $vendor) }}" method="POST" onsubmit="return confirm('Hapus vendor &quot;{{ $vendor->name }}&quot;?')">
+                                @csrf @method('DELETE')
+                                <button class="icon-btn-del" title="Hapus">
+                                    <x-icon name="trash" class="h-[18px] w-[18px]" />
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
             @empty
-            <tr><td class="p-3 text-center text-gray-400" colspan="3">Belum ada data vendor</td></tr>
+                <tr>
+                    <td colspan="3">
+                        <x-empty icon="storefront" title="Belum ada vendor"
+                                 desc="Tambahkan vendor terlebih dahulu sebelum mencatat pembelian."
+                                 :href="route('vendors.create')" cta="Tambah Vendor" />
+                    </td>
+                </tr>
             @endforelse
         </tbody>
     </table>
 </div>
 
-<!-- Mobile: Cards -->
-<div class="md:hidden space-y-3">
+<!-- ===== Mobile cards ===== -->
+<div class="space-y-3 md:hidden">
     @forelse($vendors as $i => $vendor)
-    <div class="bg-white rounded-lg shadow p-4 card-press">
-        <div class="flex justify-between items-center">
-            <div>
-                <div class="text-xs text-gray-500">#{{ $i + 1 }}</div>
-                <div class="font-medium text-gray-800">{{ $vendor->name }}</div>
+        <div class="card card-press flex items-center gap-3 p-4">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                <x-icon name="storefront" class="h-5 w-5" />
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="truncate font-bold text-slate-900">{{ $vendor->name }}</p>
+                <p class="text-xs text-slate-400">Vendor #{{ $i + 1 }}</p>
             </div>
-            <div class="flex gap-3">
-                <a href="{{ route('vendors.edit', $vendor) }}" class="text-sm text-blue-600">Edit</a>
+            <div class="flex gap-1">
+                <a href="{{ route('vendors.edit', $vendor) }}" class="icon-btn-edit">
+                    <x-icon name="pencil" class="h-[18px] w-[18px]" />
+                </a>
                 <form action="{{ route('vendors.destroy', $vendor) }}" method="POST" onsubmit="return confirm('Hapus vendor ini?')">
                     @csrf @method('DELETE')
-                    <button class="text-sm text-red-600">Hapus</button>
+                    <button class="icon-btn-del"><x-icon name="trash" class="h-[18px] w-[18px]" /></button>
                 </form>
             </div>
         </div>
-    </div>
     @empty
-    <div class="bg-white rounded-lg shadow p-4 text-center text-gray-400">Belum ada data vendor</div>
+        <div class="card">
+            <x-empty icon="storefront" title="Belum ada vendor"
+                     desc="Tambahkan vendor terlebih dahulu sebelum mencatat pembelian."
+                     :href="route('vendors.create')" cta="Tambah Vendor" />
+        </div>
     @endforelse
 </div>
 @endsection

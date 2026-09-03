@@ -1,62 +1,120 @@
 @extends('layouts.app')
 @section('title', 'Tambah Repacking')
+@section('subtitle', 'Pecah barang ball menjadi kemasan sedang dan kecil')
+
+@section('actions')
+    <a href="{{ route('repackings.index') }}" class="btn-ghost">
+        <x-icon name="arrow-left" class="h-4 w-4" /> Kembali
+    </a>
+@endsection
 
 @section('content')
-<h1 class="text-2xl font-bold mb-4">Tambah Repacking</h1>
-
-<div class="bg-white rounded-lg shadow p-6 max-w-lg">
-    <form action="{{ route('repackings.store') }}" method="POST">
+<div class="card max-w-2xl p-6 sm:p-8">
+    <form action="{{ route('repackings.store') }}" method="POST" class="space-y-5">
         @csrf
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Vendor *</label>
-            <select name="vendor_id" class="w-full border rounded px-3 py-2" required>
-                <option value="">-- Pilih Vendor --</option>
-                @foreach($vendors as $vendor)
-                    <option value="{{ $vendor->id }}" {{ old('vendor_id') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }}</option>
-                @endforeach
-            </select>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <label class="label" for="vendor_id">Vendor <span class="text-rose-500">*</span></label>
+                <select id="vendor_id" name="vendor_id" class="input" required>
+                    <option value="">— Pilih Vendor —</option>
+                    @foreach($vendors as $vendor)
+                        <option value="{{ $vendor->id }}" {{ old('vendor_id') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label class="label" for="repacking_date">Tanggal Repacking <span class="text-rose-500">*</span></label>
+                <input id="repacking_date" type="date" name="repacking_date" value="{{ old('repacking_date', date('Y-m-d')) }}" class="input" required>
+            </div>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Barang Induk (Ball) *</label>
-            <select name="product_id" class="w-full border rounded px-3 py-2" required>
-                <option value="">-- Pilih Barang --</option>
+
+        <div>
+            <label class="label" for="product_id">Barang Induk (Ball) <span class="text-rose-500">*</span></label>
+            <select id="product_id" name="product_id" class="input" required>
+                <option value="">— Pilih Barang —</option>
                 @foreach($products as $product)
                     <option value="{{ $product->id }}" {{ old('product_id') == $product->id ? 'selected' : '' }}>{{ $product->name }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Tanggal Repacking *</label>
-            <input type="date" name="repacking_date" value="{{ old('repacking_date', date('Y-m-d')) }}" class="w-full border rounded px-3 py-2" required>
-        </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Jumlah Ball Direpack *</label>
-            <input type="number" name="ball_quantity" value="{{ old('ball_quantity', 1) }}" class="w-full border rounded px-3 py-2" min="1" required>
-        </div>
 
-        <div class="border-t pt-4 mt-4">
-            <h3 class="font-semibold mb-3">Hasil Repacking (Input Manual)</h3>
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium mb-1">Qty Ukuran Sedang (Rp7.000) *</label>
-                    <input type="number" name="qty_7000" value="{{ old('qty_7000', 0) }}" class="w-full border rounded px-3 py-2" min="0" required>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">Qty Ukuran Kecil (Rp2.000) *</label>
-                    <input type="number" name="qty_2000" value="{{ old('qty_2000', 0) }}" class="w-full border rounded px-3 py-2" min="0" required>
-                </div>
+        <div>
+            <label class="label" for="ball_quantity">Jumlah Ball Direpack <span class="text-rose-500">*</span></label>
+            <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-slate-400">
+                    <x-icon name="archive" class="h-5 w-5" />
+                </span>
+                <input id="ball_quantity" type="number" name="ball_quantity" value="{{ old('ball_quantity', 1) }}" class="input pl-11" min="1" required>
             </div>
         </div>
 
-        <div class="mb-4 mt-4">
-            <label class="block text-sm font-medium mb-1">Catatan</label>
-            <textarea name="notes" class="w-full border rounded px-3 py-2" rows="2">{{ old('notes') }}</textarea>
+        <!-- Hasil repacking -->
+        <div class="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-100">
+            <h3 class="mb-4 flex items-center gap-2 text-sm font-bold text-slate-800">
+                <x-icon name="layers" class="h-4 w-4 text-slate-400" />
+                Hasil Repacking
+            </h3>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-xl bg-white p-4 ring-1 ring-emerald-200">
+                    <label class="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-emerald-700" for="qty_7000">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                        Ukuran Sedang &middot; Rp 7.000
+                    </label>
+                    <input id="qty_7000" type="number" name="qty_7000" value="{{ old('qty_7000', 0) }}"
+                           class="w-full rounded-lg border-0 bg-emerald-50/60 px-3 py-2.5 text-lg font-bold text-emerald-900 ring-1 ring-inset ring-emerald-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500"
+                           min="0" required>
+                </div>
+
+                <div class="rounded-xl bg-white p-4 ring-1 ring-amber-200">
+                    <label class="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-amber-700" for="qty_2000">
+                        <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+                        Ukuran Kecil &middot; Rp 2.000
+                    </label>
+                    <input id="qty_2000" type="number" name="qty_2000" value="{{ old('qty_2000', 0) }}"
+                           class="w-full rounded-lg border-0 bg-amber-50/60 px-3 py-2.5 text-lg font-bold text-amber-900 ring-1 ring-inset ring-amber-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-inset focus:ring-amber-500"
+                           min="0" required>
+                </div>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between border-t border-slate-200 pt-4">
+                <span class="text-sm font-semibold text-slate-600">Perkiraan Nilai Hasil</span>
+                <span id="repackValue" class="text-lg font-extrabold tabular-nums text-slate-900">Rp 0</span>
+            </div>
         </div>
 
-        <div class="flex gap-2">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Simpan</button>
-            <a href="{{ route('repackings.index') }}" class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">Batal</a>
+        <div>
+            <label class="label" for="notes">Catatan</label>
+            <textarea id="notes" name="notes" rows="2" class="input" placeholder="Opsional">{{ old('notes') }}</textarea>
+        </div>
+
+        <div class="flex gap-2 border-t border-slate-100 pt-5">
+            <button type="submit" class="btn-primary">
+                <x-icon name="check" class="h-4 w-4" /> Simpan
+            </button>
+            <a href="{{ route('repackings.index') }}" class="btn-ghost">Batal</a>
         </div>
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const sedang = document.getElementById('qty_7000');
+        const kecil  = document.getElementById('qty_2000');
+        const out    = document.getElementById('repackValue');
+
+        function render() {
+            const total = (parseInt(sedang.value) || 0) * 7000 + (parseInt(kecil.value) || 0) * 2000;
+            out.textContent = 'Rp ' + total.toLocaleString('id-ID');
+        }
+
+        sedang.addEventListener('input', render);
+        kecil.addEventListener('input', render);
+        render();
+    })();
+</script>
+@endpush

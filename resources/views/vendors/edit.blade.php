@@ -1,19 +1,33 @@
 @extends('layouts.app')
 @section('title', 'Edit Vendor')
+@section('subtitle', $vendor->name)
+
+@section('actions')
+    <a href="{{ route('vendors.index') }}" class="btn-ghost">
+        <x-icon name="arrow-left" class="h-4 w-4" /> Kembali
+    </a>
+@endsection
 
 @section('content')
-<h1 class="text-2xl font-bold mb-4">Edit Vendor</h1>
-
-<div class="bg-white rounded-lg shadow p-6 max-w-lg">
-    <form action="{{ route('vendors.update', $vendor) }}" method="POST">
+<div class="card max-w-xl p-6 sm:p-8">
+    <form action="{{ route('vendors.update', $vendor) }}" method="POST" class="space-y-5">
         @csrf @method('PUT')
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Nama Vendor *</label>
-            <input type="text" name="name" value="{{ old('name', $vendor->name) }}" class="w-full border rounded px-3 py-2" required>
+
+        <div>
+            <label class="label" for="name">Nama Vendor <span class="text-rose-500">*</span></label>
+            <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-slate-400">
+                    <x-icon name="storefront" class="h-5 w-5" />
+                </span>
+                <input id="name" type="text" name="name" value="{{ old('name', $vendor->name) }}" class="input pl-11" required autofocus>
+            </div>
         </div>
-        <div class="flex gap-2">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Update</button>
-            <a href="{{ route('vendors.index') }}" class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">Batal</a>
+
+        <div class="flex gap-2 border-t border-slate-100 pt-5">
+            <button type="submit" class="btn-primary">
+                <x-icon name="check" class="h-4 w-4" /> Update
+            </button>
+            <a href="{{ route('vendors.index') }}" class="btn-ghost">Batal</a>
         </div>
     </form>
 </div>

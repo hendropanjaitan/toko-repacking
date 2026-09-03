@@ -1,144 +1,189 @@
 @extends('layouts.app')
 @section('title', 'Tambah Penjualan')
+@section('subtitle', 'Catat transaksi penjualan ke customer')
+
+@section('actions')
+    <a href="{{ route('sales.index') }}" class="btn-ghost">
+        <x-icon name="arrow-left" class="h-4 w-4" /> Kembali
+    </a>
+@endsection
 
 @section('content')
-<h1 class="text-2xl font-bold mb-4">Tambah Penjualan</h1>
+<form action="{{ route('sales.store') }}" method="POST" class="space-y-4">
+    @csrf
 
-<div class="bg-white rounded-lg shadow p-6">
-    <form action="{{ route('sales.store') }}" method="POST">
-        @csrf
-        <div class="grid md:grid-cols-3 gap-4 mb-4">
+    <!-- ===== Info transaksi ===== -->
+    <div class="card p-6">
+        <h2 class="mb-5 flex items-center gap-2 text-sm font-bold text-slate-800">
+            <x-icon name="document" class="h-4 w-4 text-slate-400" />
+            Informasi Transaksi
+        </h2>
+
+        <div class="grid gap-5 md:grid-cols-3">
             <div>
-                <label class="block text-sm font-medium mb-1">Tanggal *</label>
-                <input type="date" name="sale_date" value="{{ old('sale_date', date('Y-m-d')) }}" class="w-full border rounded px-3 py-2" required>
+                <label class="label" for="sale_date">Tanggal <span class="text-rose-500">*</span></label>
+                <input id="sale_date" type="date" name="sale_date" value="{{ old('sale_date', date('Y-m-d')) }}" class="input" required>
             </div>
             <div>
-                <label class="block text-sm font-medium mb-1">Customer</label>
-                <input type="text" name="customer_name" value="{{ old('customer_name') }}" class="w-full border rounded px-3 py-2">
+                <label class="label" for="customer_name">Customer</label>
+                <input id="customer_name" type="text" name="customer_name" value="{{ old('customer_name') }}" class="input" placeholder="Nama pembeli (opsional)">
             </div>
             <div>
-                <label class="block text-sm font-medium mb-1">Pembayaran</label>
-                <select name="payment_method" class="w-full border rounded px-3 py-2">
-                    <option value="Tunai" {{ old('payment_method') == 'Tunai' ? 'selected' : '' }}>Tunai</option>
-                    <option value="Transfer" {{ old('payment_method') == 'Transfer' ? 'selected' : '' }}>Transfer</option>
-                    <option value="QRIS" {{ old('payment_method') == 'QRIS' ? 'selected' : '' }}>QRIS</option>
-                    <option value="Lainnya" {{ old('payment_method') == 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
+                <label class="label" for="payment_method">Pembayaran</label>
+                <select id="payment_method" name="payment_method" class="input">
+                    @foreach(['Tunai', 'Transfer', 'QRIS', 'Lainnya'] as $pm)
+                        <option value="{{ $pm }}" {{ old('payment_method') == $pm ? 'selected' : '' }}>{{ $pm }}</option>
+                    @endforeach
                 </select>
             </div>
         </div>
+    </div>
 
-        <h3 class="font-semibold mb-2">Item Penjualan</h3>
-        <div id="itemsContainer">
-            <div class="flex gap-2 mb-2 items-end item-row">
-                <div class="flex-1">
-                    <select name="items[0][product_id]" class="product-select w-full border rounded px-3 py-2" required>
-                        <option value="">-- Pilih Barang --</option>
+    <!-- ===== Item ===== -->
+    <div class="card overflow-hidden">
+        <div class="flex items-center justify-between border-b border-slate-100 p-5">
+            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-800">
+                <x-icon name="cube" class="h-4 w-4 text-slate-400" />
+                Item Penjualan
+            </h2>
+            <button type="button" id="addItem" class="btn-ghost btn-sm">
+                <x-icon name="plus" class="h-4 w-4" width="2.2" /> Tambah Item
+            </button>
+        </div>
+
+        <!-- Column headers (desktop) -->
+        <div class="hidden gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-2.5 md:grid md:grid-cols-12">
+            <div class="col-span-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Barang</div>
+            <div class="col-span-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">Qty</div>
+            <div class="col-span-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">Harga</div>
+            <div class="col-span-2 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">Subtotal</div>
+            <div class="col-span-1"></div>
+        </div>
+
+        <div id="itemsContainer" class="divide-y divide-slate-100">
+            <div class="item-row grid grid-cols-1 gap-3 p-5 md:grid-cols-12 md:items-center md:gap-3 md:py-3.5">
+                <div class="md:col-span-5">
+                    <label class="label md:hidden">Barang</label>
+                    <select name="items[0][product_id]" class="product-select input" required>
+                        <option value="">— Pilih Barang —</option>
                         @foreach($products as $product)
-                            <option value="{{ $product->id }}" data-price="{{ $product->default_price }}">{{ $product->name }} (Rp {{ number_format($product->default_price, 0, ',', '.') }})</option>
+                            <option value="{{ $product->id }}" data-price="{{ $product->default_price }}">
+                                {{ $product->name }} — Rp {{ number_format($product->default_price, 0, ',', '.') }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
-                <div class="w-24">
-                    <input type="number" name="items[0][quantity]" placeholder="Qty" class="qty-input w-full border rounded px-3 py-2" min="1" required>
+
+                <div class="grid grid-cols-2 gap-3 md:col-span-4 md:grid-cols-2">
+                    <div>
+                        <label class="label md:hidden">Qty</label>
+                        <input type="number" name="items[0][quantity]" placeholder="0" class="qty-input input" min="1" required>
+                    </div>
+                    <div>
+                        <label class="label md:hidden">Harga</label>
+                        <input type="number" name="items[0][unit_price]" placeholder="0" class="price-input input bg-slate-100 text-slate-500" min="0" required readonly>
+                    </div>
                 </div>
-                <div class="w-32">
-                    <input type="number" name="items[0][unit_price]" placeholder="Harga" class="price-input w-full border rounded px-3 py-2" min="0" required readonly>
+
+                <div class="flex items-center justify-between md:col-span-3 md:justify-end md:gap-3">
+                    <span class="text-xs font-bold uppercase tracking-wide text-slate-400 md:hidden">Subtotal</span>
+                    <span class="subtotal-display font-bold tabular-nums text-slate-900">Rp 0</span>
+                    <button type="button" class="remove-item icon-btn-del shrink-0" title="Hapus item">
+                        <x-icon name="trash" class="pointer-events-none h-[18px] w-[18px]" />
+                    </button>
                 </div>
-                <div class="w-36 text-right text-sm font-medium subtotal-display">Rp 0</div>
-                <button type="button" class="remove-item bg-red-500 text-white px-2 py-2 rounded hover:bg-red-600">X</button>
             </div>
         </div>
 
-        <button type="button" id="addItem" class="mb-4 bg-gray-200 px-3 py-1 rounded hover:bg-gray-300 text-sm">+ Tambah Item</button>
-
-        <div class="border-t pt-3 mb-4">
-            <div class="text-right text-lg font-bold">Total: <span id="grandTotal">Rp 0</span></div>
+        <div class="flex items-center justify-between gap-4 bg-slate-900 px-5 py-4 text-white">
+            <span class="text-sm font-semibold text-slate-300">Total Penjualan</span>
+            <span id="grandTotal" class="text-2xl font-extrabold tabular-nums">Rp 0</span>
         </div>
+    </div>
 
-        <div class="mb-4">
-            <label class="block text-sm font-medium mb-1">Catatan</label>
-            <textarea name="notes" class="w-full border rounded px-3 py-2" rows="2">{{ old('notes') }}</textarea>
+    <!-- ===== Catatan & aksi ===== -->
+    <div class="card p-6">
+        <label class="label" for="notes">Catatan</label>
+        <textarea id="notes" name="notes" rows="2" class="input" placeholder="Opsional">{{ old('notes') }}</textarea>
+
+        <div class="mt-5 flex gap-2 border-t border-slate-100 pt-5">
+            <button type="submit" class="btn-primary">
+                <x-icon name="check" class="h-4 w-4" /> Simpan Penjualan
+            </button>
+            <a href="{{ route('sales.index') }}" class="btn-ghost">Batal</a>
         </div>
+    </div>
+</form>
+@endsection
 
-        <div class="flex gap-2">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Simpan</button>
-            <a href="{{ route('sales.index') }}" class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">Batal</a>
-        </div>
-    </form>
-</div>
-
+@push('scripts')
 <script>
-    const priceMap = {
-        @foreach($products as $product)
-            {{ $product->id }}: {{ $product->default_price }},
-        @endforeach
-    };
-
     function formatRupiah(num) {
         return 'Rp ' + num.toLocaleString('id-ID');
     }
 
-    function updateSubtotal(row) {
-        const qty = parseInt(row.querySelector('.qty-input').value) || 0;
+    function rowTotal(row) {
+        const qty   = parseInt(row.querySelector('.qty-input').value) || 0;
         const price = parseInt(row.querySelector('.price-input').value) || 0;
-        const subtotal = qty * price;
-        row.querySelector('.subtotal-display').textContent = formatRupiah(subtotal);
+        return qty * price;
+    }
+
+    function updateSubtotal(row) {
+        row.querySelector('.subtotal-display').textContent = formatRupiah(rowTotal(row));
         updateGrandTotal();
     }
 
     function updateGrandTotal() {
         let total = 0;
-        document.querySelectorAll('.item-row').forEach(function(row) {
-            const qty = parseInt(row.querySelector('.qty-input').value) || 0;
-            const price = parseInt(row.querySelector('.price-input').value) || 0;
-            total += qty * price;
+        document.querySelectorAll('.item-row').forEach(function (row) {
+            total += rowTotal(row);
         });
         document.getElementById('grandTotal').textContent = formatRupiah(total);
     }
 
     function bindRowEvents(row) {
-        const select = row.querySelector('.product-select');
-        const qtyInput = row.querySelector('.qty-input');
+        const select     = row.querySelector('.product-select');
+        const qtyInput   = row.querySelector('.qty-input');
         const priceInput = row.querySelector('.price-input');
 
-        select.addEventListener('change', function() {
-            const selected = this.options[this.selectedIndex];
-            const price = selected.getAttribute('data-price') || 0;
-            priceInput.value = price;
+        select.addEventListener('change', function () {
+            priceInput.value = this.options[this.selectedIndex].getAttribute('data-price') || 0;
             updateSubtotal(row);
         });
 
-        qtyInput.addEventListener('input', function() {
+        qtyInput.addEventListener('input', function () {
             updateSubtotal(row);
         });
     }
 
-    // Bind first row
     bindRowEvents(document.querySelector('.item-row'));
 
     let itemIndex = 1;
-    document.getElementById('addItem').addEventListener('click', function() {
+    document.getElementById('addItem').addEventListener('click', function () {
         const container = document.getElementById('itemsContainer');
-        const newRow = container.querySelector('.item-row').cloneNode(true);
-        newRow.querySelectorAll('select, input').forEach(function(el) {
+        const newRow    = container.querySelector('.item-row').cloneNode(true);
+
+        newRow.querySelectorAll('select, input').forEach(function (el) {
             el.name = el.name.replace(/\[\d+\]/, '[' + itemIndex + ']');
             if (el.tagName === 'SELECT') el.selectedIndex = 0;
             else el.value = '';
         });
+
         newRow.querySelector('.subtotal-display').textContent = 'Rp 0';
         container.appendChild(newRow);
         bindRowEvents(newRow);
         itemIndex++;
     });
 
-    document.addEventListener('click', function(e) {
-        if (e.target.classList.contains('remove-item')) {
-            const rows = document.querySelectorAll('.item-row');
-            if (rows.length > 1) {
-                e.target.closest('.item-row').remove();
-                updateGrandTotal();
-            }
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.remove-item');
+        if (!btn) return;
+
+        const rows = document.querySelectorAll('.item-row');
+        if (rows.length > 1) {
+            btn.closest('.item-row').remove();
+            updateGrandTotal();
         }
     });
 </script>
-@endsection
+@endpush
