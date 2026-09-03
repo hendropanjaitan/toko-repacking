@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#075985">
+    <meta name="theme-color" content="#0369a1">
     <title>@yield('title', 'Dashboard') &middot; Toko LYO</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,9 +97,20 @@
     @stack('head')
 </head>
 
-<body class="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased">
+<body class="min-h-screen bg-sky-100/70 font-sans text-slate-800 antialiased">
 
 @php
+    // APP_TIMEZONE masih UTC, jadi waktu tampilan di header dihitung ke WIB
+    // agar sapaan dan tanggalnya sesuai jam toko.
+    $jakartaNow = now()->timezone('Asia/Jakarta');
+    $hour = (int) $jakartaNow->format('G');
+    $greeting = match (true) {
+        $hour < 11 => 'Selamat pagi',
+        $hour < 15 => 'Selamat siang',
+        $hour < 18 => 'Selamat sore',
+        default    => 'Selamat malam',
+    };
+
     $navSections = [
         ['label' => null, 'items' => [
             ['route' => 'dashboard', 'active' => 'dashboard', 'icon' => 'home', 'label' => 'Dashboard'],
@@ -121,19 +132,20 @@
 @endphp
 
 <!-- ============ MOBILE TOP BAR ============ -->
-<header class="fixed inset-x-0 top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-lg lg:hidden">
-    <div class="flex h-14 items-center justify-between px-4">
+<header class="fixed inset-x-0 top-0 z-40 overflow-hidden bg-gradient-to-r from-sky-800 via-sky-700 to-cyan-700 shadow-lg shadow-sky-900/20 lg:hidden">
+    <span class="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-cyan-300/20 blur-2xl"></span>
+    <div class="relative flex h-14 items-center justify-between px-4">
         <div class="flex items-center gap-3">
-            <button id="sidebarToggle" class="-ml-1 rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100" aria-label="Buka menu">
+            <button id="sidebarToggle" class="-ml-1 rounded-lg p-1.5 text-white/90 transition hover:bg-white/15 hover:text-white" aria-label="Buka menu">
                 <x-icon name="menu" class="h-6 w-6" />
             </button>
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
-                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-[10px] font-extrabold text-white shadow-md shadow-brand-700/30">LYO</span>
-                <span class="text-[15px] font-extrabold tracking-tight text-slate-900">Toko LYO</span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[10px] font-extrabold text-sky-700 shadow-md shadow-sky-950/30">LYO</span>
+                <span class="text-[15px] font-extrabold tracking-tight text-white">Toko LYO</span>
             </a>
         </div>
         @auth
-            <a href="{{ route('profile.edit') }}" class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600 ring-1 ring-slate-200">
+            <a href="{{ route('profile.edit') }}" class="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-xs font-bold text-white ring-1 ring-white/30 transition active:scale-95">
                 {{ Str::upper(Str::substr(Auth::user()->name, 0, 2)) }}
             </a>
         @endauth
@@ -144,7 +156,7 @@
 <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm lg:hidden" onclick="closeSidebar()"></div>
 
 <aside id="sidebar"
-       class="thin-scroll fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col overflow-y-auto bg-sky-800 bg-gradient-to-b from-cyan-700 via-sky-800 to-sky-950 transition-transform duration-300 ease-out lg:w-64 lg:translate-x-0">
+       class="thin-scroll fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col overflow-y-auto bg-sky-700 bg-gradient-to-b from-cyan-700 via-sky-700 to-sky-900 transition-transform duration-300 ease-out lg:w-64 lg:translate-x-0">
 
     <!-- Brand -->
     <div class="flex items-center justify-between px-5 pb-5 pt-6">
@@ -205,24 +217,39 @@
 <div class="min-h-screen bottom-nav-spacing pt-14 lg:ml-64 lg:pt-0">
 
     <!-- Desktop top bar -->
-    <header class="sticky top-0 z-30 hidden border-b border-slate-200/80 bg-white/80 backdrop-blur-lg lg:block">
-        <div class="flex h-16 items-center justify-between px-8">
-            <div class="flex items-center gap-2 text-sm">
-                <a href="{{ route('dashboard') }}" class="font-medium text-slate-400 transition hover:text-slate-600">Toko LYO</a>
-                <x-icon name="chevron-right" class="h-3.5 w-3.5 text-slate-300" width="2.5" />
-                <span class="font-semibold text-slate-900">@yield('title', 'Dashboard')</span>
+    <header class="sticky top-0 z-30 hidden overflow-hidden bg-gradient-to-r from-sky-800 via-sky-700 to-cyan-700 shadow-lg shadow-sky-900/20 lg:block">
+        <span class="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-cyan-300/20 blur-3xl"></span>
+        <span class="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-sky-400/15 blur-3xl"></span>
+
+        <div class="relative flex h-[72px] items-center justify-between px-8">
+            <!-- Breadcrumb -->
+            <div class="flex items-center gap-2.5 text-sm">
+                <a href="{{ route('dashboard') }}"
+                   class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/20 transition hover:bg-white/25">
+                    <x-icon name="home" class="h-[18px] w-[18px]" />
+                </a>
+                <span class="font-medium text-sky-200/80">Toko LYO</span>
+                <x-icon name="chevron-right" class="h-3 w-3 text-sky-300/60" width="3" />
+                <span class="font-bold text-white">@yield('title', 'Dashboard')</span>
             </div>
-            <div class="flex items-center gap-3">
-                <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-600">
-                    <x-icon name="calendar" class="h-3.5 w-3.5" />
-                    {{ now()->translatedFormat('d M Y') }}
+
+            <!-- Tanggal + user -->
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center gap-2 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/20">
+                    <x-icon name="calendar" class="h-4 w-4 text-sky-200" />
+                    {{ $jakartaNow->translatedFormat('d M Y') }}
                 </span>
+
                 @auth
-                    <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3.5 transition hover:bg-slate-100">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-800 text-[11px] font-bold text-white">
+                    <a href="{{ route('profile.edit') }}"
+                       class="flex items-center gap-2.5 rounded-xl bg-white/15 py-1.5 pl-1.5 pr-4 ring-1 ring-white/20 transition hover:bg-white/25">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[11px] font-extrabold text-sky-700">
                             {{ Str::upper(Str::substr(Auth::user()->name, 0, 2)) }}
                         </span>
-                        <span class="text-sm font-semibold text-slate-700">{{ Str::before(Auth::user()->name, ' ') }}</span>
+                        <span class="leading-tight">
+                            <span class="block text-[11px] font-medium text-sky-200/90">{{ $greeting }},</span>
+                            <span class="block text-sm font-bold text-white">{{ Str::before(Auth::user()->name, ' ') }}</span>
+                        </span>
                     </a>
                 @endauth
             </div>

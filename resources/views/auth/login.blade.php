@@ -38,7 +38,7 @@
     </style>
 </head>
 
-<body class="min-h-screen bg-slate-100 font-sans antialiased">
+<body class="min-h-screen bg-sky-100/70 font-sans antialiased">
 <div class="flex min-h-screen">
 
     <!-- ===== Left: brand panel (desktop only) ===== -->
