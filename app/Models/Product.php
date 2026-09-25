@@ -2,12 +2,23 @@
 
 namespace App\Models;
 
+use App\Support\Barcode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    protected $fillable = ['name', 'category', 'description', 'default_price'];
+    protected $fillable = ['name', 'barcode', 'category', 'description', 'default_price'];
+
+    protected static function booted(): void
+    {
+        // Barcode dikosongkan saat input -> buat kode otomatis
+        static::created(function (self $product) {
+            if (! $product->barcode) {
+                $product->updateQuietly(['barcode' => Barcode::forProduct($product->id)]);
+            }
+        });
+    }
 
     public function repackConfigs(): HasMany
     {

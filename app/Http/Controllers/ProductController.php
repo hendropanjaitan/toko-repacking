@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Support\Barcode;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -25,9 +26,13 @@ class ProductController extends Controller
             'category' => 'required|in:ball,repack_7000,repack_2000',
             'description' => 'nullable|string',
             'default_price' => 'required|numeric|min:0',
-        ]);
+            'barcode' => Barcode::rules(),
+        ], Barcode::messages());
 
-        Product::create($request->only('name', 'category', 'description', 'default_price'));
+        Product::create([
+            ...$request->only('name', 'category', 'description', 'default_price'),
+            'barcode' => Barcode::normalize($request->barcode),
+        ]);
 
         return redirect()->route('products.index')->with('success', 'Barang berhasil ditambahkan.');
     }
@@ -44,9 +49,13 @@ class ProductController extends Controller
             'category' => 'required|in:ball,repack_7000,repack_2000',
             'description' => 'nullable|string',
             'default_price' => 'required|numeric|min:0',
-        ]);
+            'barcode' => Barcode::rules(exceptProduct: $product),
+        ], Barcode::messages());
 
-        $product->update($request->only('name', 'category', 'description', 'default_price'));
+        $product->update([
+            ...$request->only('name', 'category', 'description', 'default_price'),
+            'barcode' => Barcode::normalize($request->barcode) ?? Barcode::forProduct($product->id),
+        ]);
 
         return redirect()->route('products.index')->with('success', 'Barang berhasil diupdate.');
     }

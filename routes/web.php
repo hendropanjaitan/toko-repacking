@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\BarcodeLabelController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\VendorController;
@@ -21,6 +22,7 @@ Route::middleware('auth')->group(function () {
     Route::put('vendors/{vendor}/update-stock', [VendorController::class, 'updateStock'])->name('vendors.update-stock');
 
     Route::resource('products', ProductController::class)->except(['show']);
+    Route::get('barcodes', [BarcodeLabelController::class, 'index'])->name('barcodes.index');
 
     Route::resource('purchases', PurchaseController::class)->except(['edit', 'update']);
     Route::resource('repackings', RepackingController::class)->except(['edit', 'update']);

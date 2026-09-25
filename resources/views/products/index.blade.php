@@ -32,7 +32,10 @@
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
                                 <x-icon name="cube" class="h-[18px] w-[18px]" />
                             </span>
-                            <span class="font-semibold text-slate-900">{{ $product->name }}</span>
+                            <span class="flex flex-col">
+                                <span class="font-semibold text-slate-900">{{ $product->name }}</span>
+                                <span class="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] text-slate-400"><x-icon name="barcode" class="h-3.5 w-3.5" />{{ $product->barcode ?? '—' }}</span>
+                            </span>
                         </div>
                     </td>
                     <td class="td"><x-category-badge :category="$product->category" /></td>
@@ -74,6 +77,7 @@
                 </span>
                 <div class="min-w-0 flex-1">
                     <p class="truncate font-bold text-slate-900">{{ $product->name }}</p>
+                    <span class="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] text-slate-400"><x-icon name="barcode" class="h-3.5 w-3.5" />{{ $product->barcode ?? '—' }}</span>
                     <div class="mt-1.5"><x-category-badge :category="$product->category" /></div>
                 </div>
                 <div class="text-right">

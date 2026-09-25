@@ -9,6 +9,8 @@
 @endsection
 
 @section('content')
+<x-scan-bar class="mb-4" hint="Scan barcode kemasan yang laku. Setiap scan = qty +1, tidak perlu ketik manual." />
+
 <form action="{{ route('sales.store') }}" method="POST" class="space-y-4">
     @csrf
 
@@ -159,7 +161,7 @@
     bindRowEvents(document.querySelector('.item-row'));
 
     let itemIndex = 1;
-    document.getElementById('addItem').addEventListener('click', function () {
+    function addRow() {
         const container = document.getElementById('itemsContainer');
         const newRow    = container.querySelector('.item-row').cloneNode(true);
 
@@ -173,7 +175,55 @@
         container.appendChild(newRow);
         bindRowEvents(newRow);
         itemIndex++;
+        return newRow;
+    }
+    document.getElementById('addItem').addEventListener('click', addRow);
+
+    // ---------- Scan barcode: tiap scan = qty +1 ----------
+    const barcodes = @json($barcodes);
+
+    function flash(row) {
+        row.classList.add('bg-emerald-50');
+        setTimeout(function () { row.classList.remove('bg-emerald-50'); }, 600);
+    }
+
+    window.addEventListener('barcode:scan', function (e) {
+        const code = e.detail.code;
+        const item = barcodes[code];
+
+        if (!item) {
+            LyoScanBar.show('error', 'Barcode "' + code + '" belum terdaftar di data barang.');
+            return;
+        }
+        if (item.type === 'vendor') {
+            LyoScanBar.show('error', 'Itu barcode vendor ' + item.name + ', bukan barang jualan.');
+            return;
+        }
+
+        const rows = Array.from(document.querySelectorAll('.item-row'));
+        let row = rows.find(function (r) { return r.querySelector('.product-select').value == item.id; });
+        const qtyInput = function (r) { return r.querySelector('.qty-input'); };
+
+        if (row) {
+            qtyInput(row).value = (parseInt(qtyInput(row).value) || 0) + 1;
+        } else {
+            row = rows.find(function (r) { return !r.querySelector('.product-select').value; }) || addRow();
+            const select = row.querySelector('.product-select');
+            select.value = item.id;
+            select.dispatchEvent(new Event('change'));
+            qtyInput(row).value = 1;
+        }
+
+        updateSubtotal(row);
+        flash(row);
+        LyoScanBar.show('ok', item.name + ' × ' + qtyInput(row).value + '  ·  Total ' + document.getElementById('grandTotal').textContent);
     });
+
+    // Datang dari scan di daftar penjualan: masukkan barang pertama
+    @if(request()->filled('scan'))
+        LyoBarcode.emit(@json(request('scan')));
+        history.replaceState(null, '', @json(route('sales.create')));
+    @endif
 
     document.addEventListener('click', function (e) {
         const btn = e.target.closest('.remove-item');

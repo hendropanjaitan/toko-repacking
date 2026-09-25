@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Vendor;
+use App\Support\Barcode;
 use Illuminate\Http\Request;
 
 class VendorController extends Controller
@@ -24,9 +25,13 @@ class VendorController extends Controller
             'name' => 'required|string|max:255',
             'address' => 'nullable|string',
             'phone' => 'nullable|string|max:50',
-        ]);
+            'barcode' => Barcode::rules(),
+        ], Barcode::messages());
 
-        Vendor::create($request->only('name', 'address', 'phone'));
+        Vendor::create([
+            ...$request->only('name', 'address', 'phone'),
+            'barcode' => Barcode::normalize($request->barcode),
+        ]);
 
         return redirect()->route('vendors.index')->with('success', 'Vendor berhasil ditambahkan.');
     }
@@ -42,9 +47,13 @@ class VendorController extends Controller
             'name' => 'required|string|max:255',
             'address' => 'nullable|string',
             'phone' => 'nullable|string|max:50',
-        ]);
+            'barcode' => Barcode::rules(exceptVendor: $vendor),
+        ], Barcode::messages());
 
-        $vendor->update($request->only('name', 'address', 'phone'));
+        $vendor->update([
+            ...$request->only('name', 'address', 'phone'),
+            'barcode' => Barcode::normalize($request->barcode) ?? Barcode::forVendor($vendor->id),
+        ]);
 
         return redirect()->route('vendors.index')->with('success', 'Vendor berhasil diupdate.');
     }

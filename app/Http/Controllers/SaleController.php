@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleDetail;
 use App\Models\InventoryTransaction;
+use App\Support\Barcode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -14,13 +15,15 @@ class SaleController extends Controller
     public function index()
     {
         $sales = Sale::latest()->get();
-        return view('sales.index', compact('sales'));
+        $barcodes = Barcode::lookupTable();
+        return view('sales.index', compact('sales', 'barcodes'));
     }
 
     public function create()
     {
         $products = Product::orderBy('name')->get();
-        return view('sales.create', compact('products'));
+        $barcodes = Barcode::lookupTable();
+        return view('sales.create', compact('products', 'barcodes'));
     }
 
     public function store(Request $request)

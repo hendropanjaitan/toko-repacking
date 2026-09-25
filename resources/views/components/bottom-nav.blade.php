@@ -32,7 +32,7 @@
             @endforeach
 
             {{-- More menu --}}
-            @php $moreOn = request()->routeIs('vendors.*', 'products.*', 'repackings.*', 'reports.*', 'profile.*'); @endphp
+            @php $moreOn = request()->routeIs('vendors.*', 'products.*', 'barcodes.*', 'repackings.*', 'reports.*', 'profile.*'); @endphp
             <div x-data="{ open: false }" class="relative">
                 <button @click="open = !open" class="group flex w-full flex-col items-center gap-0.5 py-2.5">
                     <span class="flex h-8 w-12 items-center justify-center rounded-full transition-colors"
@@ -54,6 +54,7 @@
                     @foreach([
                         ['route' => 'vendors.index',    'icon' => 'storefront', 'label' => 'Vendor',    'tone' => 'text-sky-600 bg-sky-50'],
                         ['route' => 'products.index',   'icon' => 'cube',       'label' => 'Barang',    'tone' => 'text-violet-600 bg-violet-50'],
+                        ['route' => 'barcodes.index',   'icon' => 'barcode',    'label' => 'Label QR Code', 'tone' => 'text-brand-700 bg-brand-50'],
                         ['route' => 'repackings.index', 'icon' => 'layers',     'label' => 'Repacking', 'tone' => 'text-amber-600 bg-amber-50'],
                         ['route' => 'reports.index',    'icon' => 'chart-line', 'label' => 'Laporan',   'tone' => 'text-emerald-600 bg-emerald-50'],
                         ['route' => 'profile.edit',     'icon' => 'user',       'label' => 'Profil',    'tone' => 'text-slate-600 bg-slate-100'],

@@ -10,6 +10,8 @@
 @endsection
 
 @section('content')
+<x-scan-bar class="mb-4" hint="Scan barcode kemasan untuk langsung memulai penjualan baru." />
+
 @php $omzet = collect($sales)->sum('total_amount'); @endphp
 
 @if(count($sales))
@@ -137,3 +139,26 @@
     @endforelse
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const barcodes = @json($barcodes);
+
+        // Scan di daftar penjualan = buka form penjualan baru berisi barang itu
+        window.addEventListener('barcode:scan', function (e) {
+            const code = e.detail.code;
+            const item = barcodes[code];
+
+            if (!item) {
+                LyoScanBar.show('error', 'Barcode "' + code + '" belum terdaftar di data barang.');
+            } else if (item.type === 'vendor') {
+                LyoScanBar.show('error', 'Itu barcode vendor ' + item.name + ', bukan barang jualan.');
+            } else {
+                LyoScanBar.show('ok', item.name + ' — membuka penjualan baru…');
+                window.location = @json(route('sales.create')) + '?scan=' + encodeURIComponent(code);
+            }
+        });
+    })();
+</script>
+@endpush

@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\PurchaseDetail;
 use App\Models\InventoryTransaction;
+use App\Support\Barcode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -33,7 +34,16 @@ class PurchaseController extends Controller
     {
         $vendors = Vendor::orderBy('name')->get();
         $products = Product::where('category', 'ball')->orderBy('name')->get();
-        return view('purchases.create', compact('vendors', 'products'));
+
+        // Harga per ball terakhir untuk tiap vendor+barang, untuk mengisi otomatis saat scan
+        $lastPrices = Purchase::join('purchase_details', 'purchase_details.purchase_id', '=', 'purchases.id')
+            ->orderBy('purchases.id')
+            ->get(['purchases.vendor_id', 'purchases.product_id', 'purchase_details.unit_price'])
+            ->mapWithKeys(fn ($row) => [$row->vendor_id . '-' . $row->product_id => (float) $row->unit_price]);
+
+        $barcodes = Barcode::lookupTable();
+
+        return view('purchases.create', compact('vendors', 'products', 'lastPrices', 'barcodes'));
     }
 
     public function store(Request $request)

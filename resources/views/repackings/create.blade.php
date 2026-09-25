@@ -9,6 +9,8 @@
 @endsection
 
 @section('content')
+<x-scan-bar class="mb-4 max-w-2xl" hint="Scan barcode vendor, lalu ketik jumlah hasil repack. Scan label ukuran sedang/kecil = hasil +1." />
+
 <div class="card max-w-2xl p-6 sm:p-8">
     <form action="{{ route('repackings.store') }}" method="POST" class="space-y-5">
         @csrf
@@ -115,6 +117,58 @@
         sedang.addEventListener('input', render);
         kecil.addEventListener('input', render);
         render();
+
+        // ---------- Scan barcode ----------
+        const barcodes   = @json($barcodes);
+        const vendorSel  = document.getElementById('vendor_id');
+        const productSel = document.getElementById('product_id');
+        const ballQty    = document.getElementById('ball_quantity');
+        const ballIds    = @json($products->pluck('id'));
+        let scannedVendor = null;
+
+        vendorSel.addEventListener('change', function () { scannedVendor = null; });
+
+        function bump(input) {
+            input.value = (parseInt(input.value) || 0) + 1;
+            render();
+        }
+
+        window.addEventListener('barcode:scan', function (e) {
+            const code = e.detail.code;
+            const item = barcodes[code];
+
+            if (!item) {
+                LyoScanBar.show('error', 'Barcode "' + code + '" belum terdaftar di vendor maupun barang.');
+                return;
+            }
+
+            if (item.type === 'vendor') {
+                if (scannedVendor === item.id) {
+                    bump(ballQty);
+                } else {
+                    vendorSel.value = item.id;
+                    ballQty.value = 1;
+                    scannedVendor = item.id;
+                    if (!productSel.value && ballIds.length === 1) productSel.value = ballIds[0];
+                }
+                LyoScanBar.show('ok', item.name + ' — ' + ballQty.value + ' ball. Ketik jumlah hasil repack.');
+                // Langsung siap mengetik hasil repack
+                sedang.focus();
+                sedang.select();
+                return;
+            }
+
+            if (item.category === 'repack_7000') {
+                bump(sedang);
+                LyoScanBar.show('ok', 'Ukuran sedang: ' + sedang.value + ' bungkus');
+            } else if (item.category === 'repack_2000') {
+                bump(kecil);
+                LyoScanBar.show('ok', 'Ukuran kecil: ' + kecil.value + ' bungkus');
+            } else {
+                productSel.value = item.id;
+                LyoScanBar.show('ok', 'Barang induk dipilih: ' + item.name);
+            }
+        });
     })();
 </script>
 @endpush

@@ -117,6 +117,7 @@
         ['label' => 'Master Data', 'items' => [
             ['route' => 'vendors.index',  'active' => 'vendors.*',  'icon' => 'storefront', 'label' => 'Vendor'],
             ['route' => 'products.index', 'active' => 'products.*', 'icon' => 'cube',       'label' => 'Barang'],
+            ['route' => 'barcodes.index', 'active' => 'barcodes.*', 'icon' => 'barcode',    'label' => 'Label QR Code'],
         ]],
         ['label' => 'Transaksi', 'items' => [
             ['route' => 'purchases.index',  'active' => 'purchases.*',  'icon' => 'cart',      'label' => 'Pembelian'],

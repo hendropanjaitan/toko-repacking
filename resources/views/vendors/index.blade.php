@@ -30,7 +30,10 @@
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
                                 <x-icon name="storefront" class="h-[18px] w-[18px]" />
                             </span>
-                            <span class="font-semibold text-slate-900">{{ $vendor->name }}</span>
+                            <span class="flex flex-col">
+                                <span class="font-semibold text-slate-900">{{ $vendor->name }}</span>
+                                <span class="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] text-slate-400"><x-icon name="barcode" class="h-3.5 w-3.5" />{{ $vendor->barcode ?? '—' }}</span>
+                            </span>
                         </div>
                     </td>
                     <td class="td">
@@ -69,7 +72,7 @@
             </span>
             <div class="min-w-0 flex-1">
                 <p class="truncate font-bold text-slate-900">{{ $vendor->name }}</p>
-                <p class="text-xs text-slate-400">Vendor #{{ $i + 1 }}</p>
+                <span class="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] text-slate-400"><x-icon name="barcode" class="h-3.5 w-3.5" />{{ $vendor->barcode ?? '—' }}</span>
             </div>
             <div class="flex gap-1">
                 <a href="{{ route('vendors.edit', $vendor) }}" class="icon-btn-edit">

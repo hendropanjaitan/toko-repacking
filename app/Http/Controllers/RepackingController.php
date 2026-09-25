@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Repacking;
 use App\Models\RepackingDetail;
 use App\Models\InventoryTransaction;
+use App\Support\Barcode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +23,8 @@ class RepackingController extends Controller
     {
         $vendors = Vendor::orderBy('name')->get();
         $products = Product::where('category', 'ball')->orderBy('name')->get();
-        return view('repackings.create', compact('vendors', 'products'));
+        $barcodes = Barcode::lookupTable();
+        return view('repackings.create', compact('vendors', 'products', 'barcodes'));
     }
 
     public function store(Request $request)

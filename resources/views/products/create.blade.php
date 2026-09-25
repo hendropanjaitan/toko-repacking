@@ -41,6 +41,8 @@
             </div>
         </div>
 
+        <x-barcode-field :value="old('barcode')" />
+
         <div class="flex gap-2 border-t border-slate-100 pt-5">
             <button type="submit" class="btn-primary">
                 <x-icon name="check" class="h-4 w-4" /> Simpan
